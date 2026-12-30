@@ -1,6 +1,6 @@
 # HDEncode Filter Suite
 
-![Version](https://img.shields.io/badge/version-2.1-00e5ff?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.2-00e5ff?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-required-orange?style=flat-square)
 ![Domains](https://img.shields.io/badge/works%20on-hdencode.org%20%7C%20.com%20%7C%20.ro-blue?style=flat-square)
@@ -18,22 +18,22 @@ HDEncode is a great source for releases of all kinds, movies, TV shows, TV packs
 - SDR: filter to releases without any HDR format — enabling SDR automatically disables the DV and HDR filters
 - Resolution: filter by 2160p, 1080p or 720p
 - Content type: separate Movies, TV Shows and TV Packs
-- Minimum IMDb rating: hide releases below a set rating, read directly from the release description
+- Minimum IMDb rating: hide releases below a set rating, using HDEncode’s updated rating display with a fallback for older releases
 - File size: set a minimum and/or maximum in GB
 - Release group: dynamic dropdown populated from the current results, updates as you filter
-- Release year: dynamic dropdown with all years present in the current results, sorted newest first
+- Release year: dynamic dropdown showing years that match your other active filters, with the number of matching releases per year, sorted newest first
 
 **Search & navigation**
 - Free-text search across all visible release info
-- Multi-page loading: load 5, 10, 20, 50, 100 or all pages in one click, with a live progress bar
+- Multi-page loading: load 5, 10, 20, 50, 100 or all pages in one click, with a live progress bar and duplicate-release detection
 
 **Quality of life**
 - Persistent filters: settings are saved to your browser's local storage and restored when you return. No data is sent anywhere.
-- No results feedback: clear message when your filters return zero results, with your selection preserved
+- No results feedback: a clear message when your filters return zero results
 - Active filter highlights: a subtle cyan border shows which filters are currently active
-- Quick links: click the "🔗 Links" button on any release to open the detail page in a new tab. The script automatically clicks "View links" once the security check completes. A links panel appears at the top of the page with copy buttons per link and per hoster. On the detail page itself, copy buttons are injected next to every link and next to the hoster image
-- NFO viewer: click "📄 NFO" on any release to view media info inline without leaving the page
-- Detail page settings: a ⚙️ Settings button in the links panel lets you choose whether to scroll to the panel, to the original download links, or turn auto-scroll off entirely. Configure auto-copy to automatically copy all links from a chosen hoster on page load
+- Quick links: click the "🔗 Links" button on any release to open the detail page in a new tab. The script automatically clicks "View links" once the security check completes. A links panel appears at the top of the page with copy buttons per link and per hoster, including colored host indicators. Copy buttons are also added next to links in the original download section
+- NFO viewer: click "📄 NFO" on any release to view media info inline without leaving the page, including video details, multiple audio tracks and subtitles from the updated MediaInfo layout
+- Detail page settings: a ⚙️ Settings button in the links panel lets you choose whether to scroll to the panel, to the original download links, or turn auto-scroll off entirely. Improved scroll handling counters HDEncode’s delayed anchor scroll. Configure auto-copy to automatically copy all links from a chosen hoster on page load
 - Toast notifications: a subtle notification appears in the bottom-right corner whenever a link is copied, so you always get confirmation regardless of where you are on the page
 
 ---
@@ -115,7 +115,7 @@ The filter bar appears at the top of the release grid on any HDEncode page.
 |---|---|
 | All groups | Filter by release group, populated dynamically from current results |
 | Search anything | Free-text search across all release info |
-| All years | Filter by release year — populated dynamically from current results, sorted newest first |
+| All years | Filter by release year — shows only years matching the other active filters, with release counts, sorted newest first |
 | All pages | Choose how many additional pages to load — can optionally be saved via ⚙️ settings |
 | ↓ Load pages | Fetch additional pages into the current view with a live progress bar |
 | ✕ Clear | Reset all filters and restore the full list |
@@ -127,7 +127,7 @@ When you click "🔗 Links" on any release, the detail page opens in a new tab. 
 Once the links are available, two things happen:
 
 **⚡ Download Links panel**
-A links panel is injected at the top of the page, above the poster and description. It shows all download links grouped by hoster, each with a colored dot indicator. From here you can:
+A links panel is injected at the top of the page, above the poster and description. It shows all download links grouped by hoster, each with a colored dot indicator (for example cyan for Rapidgator and amber for Nitroflare). From here you can:
 - Click any link to open it directly
 - Click "📋" next to a link to copy it to your clipboard
 - Click "📋 Copy all" next to a hoster name to copy all parts at once
@@ -137,11 +137,11 @@ A links panel is injected at the top of the page, above the poster and descripti
 Copy buttons are also injected next to every link in the original download section further down the page, so you can copy from there too without scrolling back up.
 
 **⚙️ Settings**
-The Settings button in the links panel opens a small options panel with two settings, both saved between visits:
+The Settings button in the links panel opens a compact dark options panel with two settings, both saved between visits:
 
 | Setting | Options |
 |---|---|
-| Scroll to | Our panel (top) — scrolls to the links panel at the top of the page |
+| Scroll to | Our panel (top) — scrolls to the links panel at the top of the page, correcting delayed site scrolling |
 | | Download links (bottom) — scrolls to the original download section |
 | | Off — page stays at the top, no automatic scrolling |
 | Auto-copy on load | Off, or choose a hoster (e.g. Rapidgator) to automatically copy all links from that hoster when the page loads |
@@ -150,15 +150,15 @@ The Settings button in the links panel opens a small options panel with two sett
 
 - Active filters are highlighted with a cyan border so you always know what's active
 - The release group dropdown only shows groups that match your other active filters
-- If a selected release group returns no results after changing other filters, your group selection is preserved. You'll see a red "No results" message rather than silently switching back to "All groups"
-- Multi-page loading fetches pages sequentially with a small delay between requests, lightweight and respectful to the server
+- Release group and year options adapt to other active filters; unavailable options are not offered as valid choices
+- Multi-page loading fetches pages sequentially with a small delay between requests and skips duplicate releases
 - Filter settings are saved in your browser's local storage automatically and restored when you return. Nothing is collected or shared.
 
 ---
 
 ## Compatibility
 
-Tested on Chrome and Firefox with Tampermonkey. Should work with any Greasemonkey-compatible extension.
+Designed for Tampermonkey and Greasemonkey-compatible userscript managers. The v2.2 changes have been checked against HDEncode HTML samples; live browser behavior may vary and should be tested after updating.
 
 Works on all HDEncode pages including category pages, search results and tag pages. Supports all three official domains: hdencode.org, hdencode.com and hdencode.ro.
 
@@ -173,7 +173,7 @@ By default, all filters are saved between visits. You can customise this via the
 Saved by default:
 - SDR, Dolby Vision, HDR, resolution, content type
 - Minimum IMDb rating, file size limits
-- Release group selection
+- Release group and release year selections
 - Search text
 
 Not saved by default (can be enabled via ⚙️):
@@ -198,6 +198,18 @@ This project takes time to maintain and keep up to date. If it saves you time an
 ---
 
 ## Changelog
+
+### v2.2
+- Updated compatibility with HDEncode's revised release listing and detail-page layout
+- Improved IMDb rating detection using the new `.movie-rating .rating-score` markup, with fallback support for older ratings
+- Improved SDR, Dolby Vision and HDR detection using updated page indicators and release titles
+- Positioned the filter bar directly above the release grid
+- Made the release year dropdown fully dynamic: only years matching the other active filters are listed, with release counts (e.g. `2025 (18)`), sorted newest first
+- Updated the NFO viewer for structured MediaInfo sections, including multiple audio tracks and subtitles
+- Improved the **Our panel (top)** scroll option to counter HDEncode's delayed scroll to `#unlocked`
+- Restored the original v2.1 look for **Copy** and **Copy all** buttons, colored hoster dots and the compact dark detail-page settings panel
+- Improved multi-page loading by skipping duplicate releases
+- Kept existing filter persistence and detail-page preferences compatible with v2.1
 
 ### v2.1
 - Fixed IMDb rating filter — HDEncode moved the rating from a dedicated element to the release description text; it is now read from there using a `★ X.X/10` pattern
