@@ -69,8 +69,6 @@ Real screenshots of the v2.2 interface will be added here. The three image refer
 
 📷 **Screenshot coming soon:** download panel with colored host indicators and copy buttons.
 
-> **Screenshot tip:** Blur movie posters and actual download URLs before publishing, but keep the filter controls, host names and buttons readable.
-
 ---
 
 ## 🚀 Quick Start
