@@ -6,7 +6,7 @@
 
 **Advanced filtering · Smarter browsing · MediaInfo previews · Easier download link management**
 
-![Version](https://img.shields.io/badge/version-2.2-00e5ff?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.2.1-00e5ff?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-recommended-orange?style=flat-square)
 ![Domains](https://img.shields.io/badge/HDEncode-.org%20%7C%20.com%20%7C%20.ro-blue?style=flat-square)
@@ -170,6 +170,8 @@ No account, server or external settings service is required.
 | [Greasemonkey](https://www.greasespot.net/) | Firefox |
 | Other compatible managers | Varies |
 
+**Tested with:** Tampermonkey on Firefox and Edge.
+
 **Supported HDEncode domains:** `hdencode.org`, `hdencode.com` and `hdencode.ro`, including their `www` variants.
 
 The script is intended for release listings, search results and category/tag pages, as well as individual release detail pages. Browser behavior and site markup can change; if something breaks, please [open an issue](https://github.com/mikeymuis/hdencode-filter-suite/issues).
@@ -186,6 +188,18 @@ The script is intended for release listings, search results and category/tag pag
 </details>
 
 ---
+
+## 🛠️ What's New in v2.2.1?
+
+Version **2.2.1** fixes scrolling problems on the category pages.
+
+- 📍 The page no longer jumps back to the filter bar while you scroll on `/tag/movies/`, `/tag/tv-shows/` or `/tag/tv-packs/`.
+- 🔄 Changing a filter keeps your scroll position, because the release list now lets the browser handle it.
+- 🚫 When no releases match, the list keeps its height and a message appears in its place.
+
+## ⚠️ Known Issues
+
+- **Empty results can still move the page.** If a filter returns no releases and you then navigate to another page, the page can still jump up to the filter bar. Clicking **✕ Clear** restores the normal list. This is being investigated for a next version.
 
 ## 🆕 What's New in v2.2?
 
@@ -205,7 +219,14 @@ See the [Releases page](https://github.com/mikeymuis/hdencode-filter-suite/relea
 ## 📜 Changelog
 
 <details>
-<summary><strong>Show complete version history (v1.0–v2.2)</strong></summary>
+<summary><strong>Show complete version history (v1.0–v2.2.1)</strong></summary>
+
+### v2.2.1
+- Fixed the page jumping back to the filter bar while scrolling on the movie, TV show and TV pack category pages.
+- The script no longer restores the scroll position itself, which conflicted with HDEncode's own search and filter.
+- The release list now uses `display: flow-root` and `overflow-anchor: none`, so the browser keeps its scroll position when releases are hidden or shown.
+- When no releases match, the list keeps its height and shows "No releases match these filters".
+- Known issue: navigating to another page after an empty filter result can still jump to the filter bar.
 
 ### v2.2
 - Updated compatibility with HDEncode's revised release listing and detail-page markup.

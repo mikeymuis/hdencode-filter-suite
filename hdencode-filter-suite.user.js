@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HDEncode Filter Suite
 // @namespace    https://hdencode.org/
-// @version      2.2
+// @version      2.2.1
 // @description  Filters, search, multi-page loading, MediaInfo and download link tools
 // @author       mikeymuis
 // @homepage     https://github.com/mikeymuis/hdencode-filter-suite
@@ -161,16 +161,22 @@
     function updateOptions(id, entries, placeholder) {
         const select = $("#" + id);
         const previous = select.value;
-        select.replaceChildren(new Option(placeholder, ""));
-        for (const [value, label] of entries) select.add(new Option(label, value));
-        // Preserve a selected facet even when another filter temporarily excludes it.
-        // A disabled entry makes it visible without suggesting there are results.
-        if (previous && !entries.some(([value]) => value === previous)) {
-            const missing = new Option(previous + " (0)", previous);
-            missing.disabled = true;
-            select.add(missing);
-            select.value = "";
-        } else select.value = previous;
+        const signature = JSON.stringify([placeholder, entries]);
+
+        // Only rebuild the dropdown when its options really changed.
+        if (select.dataset.signature !== signature) {
+            select.dataset.signature = signature;
+            select.replaceChildren(new Option(placeholder, ""));
+            for (const [value, label] of entries) select.add(new Option(label, value));
+
+            // Keep a selected facet even when another filter temporarily excludes it.
+            if (previous && !entries.some(([value]) => value === previous)) {
+                const missing = new Option(previous + " (0)", previous);
+                missing.disabled = true;
+                select.add(missing);
+            }
+        }
+        select.value = previous;
     }
 
     function saveFilters() {
@@ -249,9 +255,33 @@
         let visible = 0;
         for (const item of items) {
             const show = matches(item, effective);
-            item.style.display = show ? "" : "none";
+            const display = show ? "" : "none";
+            if (item.style.display !== display) item.style.display = display;
             if (show) visible++;
         }
+
+        // The release list uses floated items, which do not add to their parent's
+        // height. With display:flow-root on the list, its height is measured correctly.
+        // When nothing matches, keep the list at the height it had with results,
+        // so the page does not shrink and the browser does not jump to the filter bar.
+        const empty = visible === 0 && items.length > 0;
+        if (!empty) {
+            grid.dataset.lastHeight = grid.offsetHeight;
+            grid.style.minHeight = "";
+        } else if (grid.dataset.lastHeight) {
+            grid.style.minHeight = grid.dataset.lastHeight + "px";
+        }
+        let note = $("#fs-empty", grid);
+        if (!note) {
+            note = document.createElement("div");
+            note.id = "fs-empty";
+            note.textContent = "No releases match these filters. Try adjusting or clearing them.";
+            note.style.cssText =
+                "display:none;text-align:center;padding:60px 20px;color:#e06c75;font:15px Arial,sans-serif";
+            grid.appendChild(note);
+        }
+        note.style.display = empty ? "block" : "none";
+
         $("#f-counter").textContent = visible
             ? `Showing ${visible} / ${items.length} releases`
             : `No results · 0 / ${items.length}`;
@@ -264,7 +294,7 @@
         saveFilters();
     }
 
-    // ─── v2.1 visual styling, independent of browser defaults ───────────────
+    // ─── Styling, independent of browser defaults ───────────────────────────
 
     const INPUT_STYLE =
         "background:#161b22;color:#e6edf3;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 8px;font-size:13px;height:30px;box-sizing:border-box;max-width:100%";
@@ -309,7 +339,10 @@
             #fs-detail-settings .fs-setting-title {color:#8b949e;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
             #fs-detail-settings select {background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:5px;padding:4px 8px;font-size:12px}
             #fs-detail-settings label {display:flex;align-items:center;gap:4px;cursor:pointer;margin-bottom:4px}
-            #fs-detail-links-panel [hidden] {display:none!important}
+            /* The list uses floated items, so display:flow-root lets the list contain
+               its items and measure its own height. Scroll anchoring is turned off so
+               Firefox does not jump when items are hidden. */
+            .item_2.items {display:flow-root;overflow-anchor:none}
         `;
         document.head.appendChild(style);
     }
@@ -603,7 +636,7 @@
         }).observe(grid, { childList: true, subtree: true });
     }
 
-    // ─── Detail page: v2.1 download panel and settings ──────────────────────
+    // ─── Detail page: download panel and settings ───────────────────────────
 
     const HOST_NAMES = {
         rg: "Rapidgator",
